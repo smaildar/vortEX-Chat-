@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TwoChat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b141a;
+      --bg-panel: #111b21;
+      --bg-input: #202c33;
+      --primary: #00a884;
+      --primary-hover: #06cf9c;
+      --msg-me: #005c4b;
+      --msg-other: #202c33;
+      --text-main: #e9edef;
+      --text-muted: #8696a0;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* شاشة تسجيل الدخول */
+    #login-screen {
+      width: 100%;
+      max-width: 420px;
+      padding: 28px 22px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      margin: 16px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .logo-badge {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #25d366, #008069);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      box-shadow: 0 10px 25px rgba(0, 168, 132, 0.35);
+    }
+
+    #login-screen h1 {
+      font-size: 24px;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    #login-screen p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+      text-align: right;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.15);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), #008f6f);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    /* شاشة الشاط الرئيسية */
+    #chat-screen {
+      display: none;
+      width: 100%;
+      max-width: 600px;
+      height: 100dvh;
+      background: var(--bg-dark);
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    /* الشريط العلوي */
+    .chat-header {
+      background: var(--bg-panel);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #25d366, #008069);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .header-title h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .header-title span {
+      font-size: 12px;
+      color: var(--primary-hover);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot-online {
+      width: 8px;
+      height: 8px;
+      background: var(--primary-hover);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .btn-logout {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: none;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-logout:hover {
+      color: #ff6b6b;
+      background: rgba(255, 107, 107, 0.12);
+    }
+
+    /* منطقة الرسائل */
+    #messages-box {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .msg {
+      max-width: 78%;
+      padding: 10px 14px;
+      border-radius: 18px;
+      position: relative;
+      line-height: 1.5;
+      font-size: 15px;
+      word-wrap: break-word;
+      animation: popIn 0.2s ease;
+    }
+
+    .msg.me {
+      align-self: flex-start;
+      background: var(--msg-me);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.other {
+      align-self: flex-end;
+      background: var(--msg-other);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .msg-sender {
+      font-size: 11px;
+      font-weight: 700;
+      color: #53bdeb;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .msg.me .msg-sender {
+      display: none;
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.6);
+      display: block;
+      text-align: left;
+      margin-top: 4px;
+    }
+
+    /* شريط الكتابة السفلي */
+    .chat-footer {
+      background: var(--bg-panel);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    #msg-input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 22px;
+      border: none;
+      background: var(--bg-input);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    #msg-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    #send-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+      flex-shrink: 0;
+    }
+
+    #send-btn:hover {
+      background: var(--primary-hover);
+      transform: scale(1.05);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="login-screen">
+    <div class="logo-badge">💬</div>
+    <h1>TwoChat</h1>
+    <p>سجل الدخول باش تبدا المحادثة مع المجموعة</p>
+    <div class="input-group">
+      <input type="text" id="username-input" placeholder="الاسم ديالك (مثلاً: أمين)" required />
+    </div>
+    <div class="input-group">
+      <input type="email" id="email-input" placeholder="البريد الإلكتروني (للحفظ)" required />
+    </div>
+    <button class="btn-primary" onclick="loginUser()">دخول للشاط</button>
+  </div>
+
+  <!-- شاشة المحادثة -->
+  <div id="chat-screen">
+    <div class="chat-header">
+      <div class="header-info">
+        <div class="header-avatar">TC</div>
+        <div class="header-title">
+          <h2>TwoChat الجماعي</h2>
+          <span><i class="dot-online"></i> متصل الآن</span>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logoutUser()">خروج</button>
+    </div>
+
+    <div id="messages-box"></div>
+
+    <div class="chat-footer">
+      <input type="text" id="msg-input" placeholder="كتب رسالتك هنا..." onkeypress="handleEnter(event)" />
+      <button id="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <!-- ربط Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // ⚠️ بدل هاد المعلومات بمعلومات مشروعك من Firebase
+    const firebaseConfig = {
+      apiKey: "PUT_YOUR_API_KEY",
+      authDomain: "PUT_YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://PUT_YOUR_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "PUT_YOUR_PROJECT",
+      storageBucket: "PUT_YOUR_PROJECT.appspot.com",
+      messagingSenderId: "PUT_SENDER_ID",
+      appId: "PUT_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const messagesRef = ref(db, "twochat_messages");
+
+    let currentUser = JSON.parse(localStorage.getItem("twochat_user"));
+
+    window.loginUser = function() {
+      const name = document.getElementById("username-input").value.trim();
+      const email = document.getElementById("email-input").value.trim();
+      if (!name || !email) {
+        alert("عافاك دخل الاسم والبريد الإلكتروني بجوج.");
+        return;
+      }
+      currentUser = { name, email };
+      localStorage.setItem("twochat_user", JSON.stringify(currentUser));
+      showChat();
+    };
+
+    window.logoutUser = function() {
+      localStorage.removeItem("twochat_user");
+      location.reload();
+    };
+
+    function showChat() {
+      document.getElementById("login-screen").style.display = "none";
+      document.getElementById("chat-screen").style.display = "flex";
+    }
+
+    if (currentUser) {
+      showChat();
+    }
+
+    window.sendMessage = function() {
+      const input = document.getElementById("msg-input");
+      const text = input.value.trim();
+      if (!text || !currentUser) return;
+
+      const now = new Date();
+      const time = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+
+      push(messagesRef, {
+        sender: currentUser.name,
+        email: currentUser.email,
+        text: text,
+        time: time
+      });
+
+      input.value = "";
+    };
+
+    window.handleEnter = function(e) {
+      if (e.key === "Enter") sendMessage();
+    };
+
+    onChildAdded(messagesRef, (snapshot) => {
+      const data = snapshot.val();
+      const box = document.getElementById("messages-box");
+      const isMe = currentUser && data.email === currentUser.email;
+
+      const msgDiv = document.createElement("div");
+      msgDiv.className = "msg " + (isMe ? "me" : "other");
+      msgDiv.innerHTML = `
+        <span class="msg-sender">${data.sender}</span>
+        <div>${data.text}</div>
+        <span class="msg-time">${data.time || ""}</span>
+      `;
+      box.appendChild(msgDiv);
+      box.scrollTop = box.scrollHeight;
+    });
+  </script>
+</body>
+  </html>
+  
