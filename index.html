@@ -3,278 +3,386 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TwoChat</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#052e23" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>vortEХ-Chat</title>
+  <link id="pwa-manifest" rel="manifest" />
   <style>
     :root {
-      --bg-dark: #0b141a;
-      --bg-panel: #111b21;
-      --bg-input: #202c33;
-      --primary: #00a884;
-      --primary-hover: #06cf9c;
-      --msg-me: #005c4b;
-      --msg-other: #202c33;
-      --text-main: #e9edef;
-      --text-muted: #8696a0;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg-main: #031510;
+      --bg-panel: #07221a;
+      --bg-card: #0c3126;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-glow: rgba(16, 185, 129, 0.35);
+      --msg-me: #065f46;
+      --msg-other: #0e2a22;
+      --text-main: #ecfdf5;
+      --text-muted: #86efac99;
+      --border: rgba(52, 211, 153, 0.18);
+      --danger: #ef4444;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      background-color: var(--bg-dark);
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg-main);
       color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
       height: 100dvh;
+      max-width: 540px;
+      margin: 0 auto;
       display: flex;
-      justify-content: center;
-      align-items: center;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.14), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(5, 150, 105, 0.12), transparent 50%),
+        var(--bg-main);
+      border-inline: 1px solid var(--border);
       overflow: hidden;
     }
 
     /* شاشة تسجيل الدخول */
     #login-screen {
-      width: 100%;
-      max-width: 420px;
-      padding: 28px 22px;
-      background: var(--bg-panel);
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(16, 185, 129, 0.22), transparent 55%),
+        #031510;
+    }
+
+    .login-card {
+      background: rgba(7, 34, 26, 0.92);
       border: 1px solid var(--border);
       border-radius: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-      text-align: center;
-      margin: 16px;
-      animation: fadeIn 0.4s ease;
+      padding: 28px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
     }
 
-    .logo-badge {
-      width: 76px;
-      height: 76px;
-      margin: 0 auto 14px;
-      border-radius: 22px;
-      background: linear-gradient(135deg, #25d366, #008069);
-      display: flex;
+    .brand-badge {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      font-size: 34px;
-      box-shadow: 0 10px 25px rgba(0, 168, 132, 0.35);
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      color: #6ee7b7;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 16px;
     }
 
-    #login-screen h1 {
-      font-size: 24px;
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .login-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
       margin-bottom: 6px;
-      color: #fff;
     }
 
-    #login-screen p {
+    .login-sub {
       color: var(--text-muted);
       font-size: 14px;
       margin-bottom: 22px;
+      line-height: 1.5;
     }
 
-    .input-group {
+    .field {
       margin-bottom: 14px;
-      text-align: right;
     }
 
-    .input-group input {
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .field input {
       width: 100%;
-      padding: 13px 16px;
+      padding: 13px 15px;
       border-radius: 14px;
       border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: #fff;
+      background: var(--bg-main);
+      color: var(--text-main);
       font-size: 15px;
       outline: none;
-      transition: 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .input-group input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.15);
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
     .btn-primary {
       width: 100%;
-      padding: 13px;
+      padding: 14px;
       border: none;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--primary), #008f6f);
-      color: #fff;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #02140e;
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      transition: 0.2s;
-      margin-top: 6px;
+      box-shadow: 0 10px 24px var(--accent-glow);
+      transition: transform 0.15s ease, opacity 0.2s ease;
     }
 
-    .btn-primary:hover {
-      background: var(--primary-hover);
-      transform: translateY(-1px);
+    .btn-primary:active {
+      transform: scale(0.98);
     }
 
-    /* شاشة الشاط الرئيسية */
+    .status-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #fca5a5;
+      min-height: 18px;
+      text-align: center;
+    }
+
+    /* واجهة الشاط */
     #chat-screen {
       display: none;
-      width: 100%;
-      max-width: 600px;
-      height: 100dvh;
-      background: var(--bg-dark);
       flex-direction: column;
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
+      height: 100%;
+      width: 100%;
     }
 
-    /* الشريط العلوي */
     .chat-header {
-      background: var(--bg-panel);
-      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(7, 34, 26, 0.92);
       border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
       z-index: 10;
     }
 
     .header-info {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .header-avatar {
-      width: 42px;
-      height: 42px;
+    .avatar-ring {
+      width: 40px;
+      height: 40px;
       border-radius: 14px;
-      background: linear-gradient(135deg, #25d366, #008069);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 18px;
-      color: #fff;
-    }
-
-    .header-title h2 {
+      background: linear-gradient(135deg, #10b981, #047857);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #02140e;
       font-size: 17px;
-      font-weight: 700;
+      box-shadow: 0 0 16px var(--accent-glow);
     }
 
-    .header-title span {
-      font-size: 12px;
-      color: var(--primary-hover);
+    .header-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      color: var(--text-muted);
       display: flex;
       align-items: center;
       gap: 5px;
+      margin-top: 2px;
     }
 
-    .dot-online {
-      width: 8px;
-      height: 8px;
-      background: var(--primary-hover);
+    .live-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      display: inline-block;
+      background: #34d399;
     }
 
-    .btn-logout {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-muted);
-      border: none;
-      padding: 7px 12px;
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    /* قائمة التخصيص السريع */
+    #theme-drawer {
+      display: none;
+      padding: 12px 16px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .drawer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .drawer-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+    }
+
+    .mini-btn {
+      padding: 6px 10px;
       border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
       font-size: 12px;
       cursor: pointer;
     }
 
-    .btn-logout:hover {
-      color: #ff6b6b;
-      background: rgba(255, 107, 107, 0.12);
-    }
-
     /* منطقة الرسائل */
-    #messages-box {
+    #messages-list {
       flex: 1;
-      padding: 16px;
       overflow-y: auto;
+      padding: 16px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 20px 20px;
+      background-size: cover;
+      background-position: center;
+      scroll-behavior: smooth;
     }
 
-    .msg {
-      max-width: 78%;
-      padding: 10px 14px;
-      border-radius: 18px;
-      position: relative;
-      line-height: 1.5;
-      font-size: 15px;
-      word-wrap: break-word;
-      animation: popIn 0.2s ease;
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+      animation: popIn 0.18s ease-out;
     }
 
-    .msg.me {
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-row.me {
       align-self: flex-start;
-      background: var(--msg-me);
-      color: #fff;
-      border-bottom-right-radius: 4px;
     }
 
-    .msg.other {
+    .msg-row.other {
       align-self: flex-end;
-      background: var(--msg-other);
-      color: var(--text-main);
-      border-bottom-left-radius: 4px;
-      border: 1px solid var(--border);
     }
 
     .msg-sender {
       font-size: 11px;
-      font-weight: 700;
-      color: #53bdeb;
+      color: var(--text-muted);
       margin-bottom: 3px;
-      display: block;
+      padding-inline: 6px;
     }
 
-    .msg.me .msg-sender {
-      display: none;
+    .msg-bubble {
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.45;
+      word-break: break-word;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .msg-row.me .msg-bubble {
+      background: var(--msg-me);
+      border-bottom-right-radius: 5px;
+    }
+
+    .msg-row.other .msg-bubble {
+      background: var(--msg-other);
+      border-bottom-left-radius: 5px;
     }
 
     .msg-time {
       font-size: 10px;
-      color: rgba(255, 255, 255, 0.6);
-      display: block;
-      text-align: left;
-      margin-top: 4px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      padding-inline: 6px;
     }
 
-    /* شريط الكتابة السفلي */
-    .chat-footer {
-      background: var(--bg-panel);
-      padding: 10px 12px;
+    /* شريط الإدخال */
+    .composer {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(7, 34, 26, 0.95);
       border-top: 1px solid var(--border);
+      backdrop-filter: blur(12px);
     }
 
     #msg-input {
       flex: 1;
-      padding: 12px 16px;
-      border-radius: 22px;
-      border: none;
-      background: var(--bg-input);
-      color: #fff;
+      padding: 12px 15px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
       font-size: 15px;
       outline: none;
     }
 
-    #msg-input::placeholder {
-      color: var(--text-muted);
+    #msg-input:focus {
+      border-color: var(--accent);
     }
 
     #send-btn {
@@ -282,156 +390,289 @@
       height: 46px;
       border-radius: 50%;
       border: none;
-      background: var(--primary);
-      color: #fff;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #02140e;
       font-size: 18px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: 0.2s;
+      box-shadow: 0 6px 18px var(--accent-glow);
       flex-shrink: 0;
     }
 
-    #send-btn:hover {
-      background: var(--primary-hover);
-      transform: scale(1.05);
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.95); }
-      to { opacity: 1; transform: scale(1); }
+    #send-btn:active {
+      transform: scale(0.94);
     }
   </style>
 </head>
 <body>
+  <div class="app-shell">
+    <!-- شاشة الدخول -->
+    <section id="login-screen">
+      <div class="login-card">
+        <div class="brand-badge">
+          <span class="brand-dot"></span>
+          <span>vortEХ-Chat • Emerald Dark</span>
+        </div>
+        <h1 class="login-title">مرحباً بك فـ vortEХ-Chat</h1>
+        <p class="login-sub">دخل الاسم ديالك والغرفة باش تبدا تراسل فالحين.</p>
 
-  <!-- شاشة تسجيل الدخول -->
-  <div id="login-screen">
-    <div class="logo-badge">💬</div>
-    <h1>TwoChat</h1>
-    <p>سجل الدخول باش تبدا المحادثة مع المجموعة</p>
-    <div class="input-group">
-      <input type="text" id="username-input" placeholder="الاسم ديالك (مثلاً: أمين)" required />
-    </div>
-    <div class="input-group">
-      <input type="email" id="email-input" placeholder="البريد الإلكتروني (للحفظ)" required />
-    </div>
-    <button class="btn-primary" onclick="loginUser()">دخول للشاط</button>
-  </div>
+        <form id="login-form">
+          <div class="field">
+            <label for="username-input">الاسم ديالك</label>
+            <input id="username-input" type="text" placeholder="مثلاً: Smail" required maxlength="24" />
+          </div>
+          <div class="field">
+            <label for="room-input">اسم الغرفة</label>
+            <input id="room-input" type="text" value="vortex-main" required maxlength="24" />
+          </div>
+          <button class="btn-primary" type="submit">دخول للشاط</button>
+          <div class="status-note" id="login-status"></div>
+        </form>
+      </div>
+    </section>
 
-  <!-- شاشة المحادثة -->
-  <div id="chat-screen">
-    <div class="chat-header">
-      <div class="header-info">
-        <div class="header-avatar">TC</div>
-        <div class="header-title">
-          <h2>TwoChat الجماعي</h2>
-          <span><i class="dot-online"></i> متصل الآن</span>
+    <!-- شاشة الشاط -->
+    <section id="chat-screen">
+      <header class="chat-header">
+        <div class="header-info">
+          <div class="avatar-ring" id="header-avatar">V</div>
+          <div>
+            <div class="header-title">vortEХ-Chat</div>
+            <div class="header-sub">
+              <span class="live-dot"></span>
+              <span id="room-label">vortex-main</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="theme-btn" title="تخصيص المظهر">🎨</button>
+          <button class="icon-btn" id="logout-btn" title="خروج">↪</button>
+        </div>
+      </header>
+
+      <div id="theme-drawer">
+        <div class="drawer-row">
+          <span>لون التمييز:</span>
+          <div class="swatches">
+            <button class="swatch" data-accent="#10b981" data-msg="#065f46" style="background:#10b981"></button>
+            <button class="swatch" data-accent="#34d399" data-msg="#047857" style="background:#34d399"></button>
+            <button class="swatch" data-accent="#14b8a6" data-msg="#0f766e" style="background:#14b8a6"></button>
+            <button class="swatch" data-accent="#22c55e" data-msg="#15803d" style="background:#22c55e"></button>
+          </div>
+        </div>
+        <div class="drawer-row">
+          <span>خلفية الشاط:</span>
+          <div style="display:flex; gap:6px;">
+            <label class="mini-btn" for="bg-file-input">اختيار صورة</label>
+            <input id="bg-file-input" type="file" accept="image/*" hidden />
+            <button class="mini-btn" id="clear-bg-btn" type="button">إزالة</button>
+          </div>
         </div>
       </div>
-      <button class="btn-logout" onclick="logoutUser()">خروج</button>
-    </div>
 
-    <div id="messages-box"></div>
+      <main id="messages-list"></main>
 
-    <div class="chat-footer">
-      <input type="text" id="msg-input" placeholder="كتب رسالتك هنا..." onkeypress="handleEnter(event)" />
-      <button id="send-btn" onclick="sendMessage()">➤</button>
-    </div>
+      <form class="composer" id="message-form">
+        <input id="msg-input" type="text" placeholder="كتب رسالة..." autocomplete="off" required />
+        <button id="send-btn" type="submit" aria-label="إرسال">➤</button>
+      </form>
+    </section>
   </div>
 
-  <!-- ربط Firebase -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, push, onChildAdded, query, limitToLast } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    // ⚠️ بدل هاد المعلومات بمعلومات مشروعك من Firebase
     const firebaseConfig = {
-      apiKey: "PUT_YOUR_API_KEY",
-      authDomain: "PUT_YOUR_PROJECT.firebaseapp.com",
-      databaseURL: "https://PUT_YOUR_PROJECT-default-rtdb.firebaseio.com",
-      projectId: "PUT_YOUR_PROJECT",
-      storageBucket: "PUT_YOUR_PROJECT.appspot.com",
-      messagingSenderId: "PUT_SENDER_ID",
-      appId: "PUT_APP_ID"
+      apiKey: "AIzaSyBum6hRYWsLHivvAPGQxvAVEX__TJ2p96Y",
+      authDomain: "twochat-eb6b9.firebaseapp.com",
+      databaseURL: "https://twochat-eb6b9-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "twochat-eb6b9",
+      storageBucket: "twochat-eb6b9.firebasestorage.app",
+      messagingSenderId: "569900829694",
+      appId: "1:569900829694:web:b5e2fb97ad3da0c6a0ceaf"
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    const messagesRef = ref(db, "twochat_messages");
 
-    let currentUser = JSON.parse(localStorage.getItem("twochat_user"));
+    // توليد أيقونة خضراء وملف تعريف التطبيق للشاشة الرئيسية
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#052e23"/><circle cx="96" cy="96" r="56" fill="none" stroke="#10b981" stroke-width="14"/><path d="M68 78l28 44 28-44" fill="none" stroke="#6ee7b7" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const manifestBlob = new Blob([JSON.stringify({
+      name: "vortEХ-Chat",
+      short_name: "vortEХ-Chat",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#031510",
+      theme_color: "#052e23",
+      icons: [{
+        src: "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(iconSvg))),
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }]
+    })], { type: "application/manifest+json" });
+    document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
 
-    window.loginUser = function() {
-      const name = document.getElementById("username-input").value.trim();
-      const email = document.getElementById("email-input").value.trim();
-      if (!name || !email) {
-        alert("عافاك دخل الاسم والبريد الإلكتروني بجوج.");
-        return;
-      }
-      currentUser = { name, email };
-      localStorage.setItem("twochat_user", JSON.stringify(currentUser));
-      showChat();
-    };
+    const loginScreen = document.getElementById("login-screen");
+    const chatScreen = document.getElementById("chat-screen");
+    const loginForm = document.getElementById("login-form");
+    const usernameInput = document.getElementById("username-input");
+    const roomInput = document.getElementById("room-input");
+    const loginStatus = document.getElementById("login-status");
+    const headerAvatar = document.getElementById("header-avatar");
+    const roomLabel = document.getElementById("room-label");
+    const messagesList = document.getElementById("messages-list");
+    const messageForm = document.getElementById("message-form");
+    const msgInput = document.getElementById("msg-input");
+    const themeBtn = document.getElementById("theme-btn");
+    const themeDrawer = document.getElementById("theme-drawer");
+    const logoutBtn = document.getElementById("logout-btn");
+    const bgFileInput = document.getElementById("bg-file-input");
+    const clearBgBtn = document.getElementById("clear-bg-btn");
 
-    window.logoutUser = function() {
-      localStorage.removeItem("twochat_user");
-      location.reload();
-    };
+    let currentUser = null;
+    let currentRoom = "vortex-main";
+    const clientId = localStorage.getItem("vortex_client_id") || ("cid_" + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem("vortex_client_id", clientId);
 
-    function showChat() {
-      document.getElementById("login-screen").style.display = "none";
-      document.getElementById("chat-screen").style.display = "flex";
+    // استرجاع التخصيص المحفوظ
+    const savedAccent = localStorage.getItem("vortex_accent");
+    const savedMsgColor = localStorage.getItem("vortex_msg_color");
+    if (savedAccent) document.documentElement.style.setProperty("--accent", savedAccent);
+    if (savedMsgColor) document.documentElement.style.setProperty("--msg-me", savedMsgColor);
+
+    const savedBg = localStorage.getItem("vortex_bg");
+    if (savedBg) {
+      messagesList.style.backgroundImage = `linear-gradient(rgba(3, 21, 16, 0.72), rgba(3, 21, 16, 0.72)), url("${savedBg}")`;
     }
 
-    if (currentUser) {
-      showChat();
+    function formatTime(ts) {
+      const d = new Date(ts || Date.now());
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
 
-    window.sendMessage = function() {
-      const input = document.getElementById("msg-input");
-      const text = input.value.trim();
+    function renderMessage(data) {
+      const isMe = data.senderId === clientId;
+      const row = document.createElement("div");
+      row.className = `msg-row ${isMe ? "me" : "other"}`;
+
+      const senderEl = document.createElement("div");
+      senderEl.className = "msg-sender";
+      senderEl.textContent = isMe ? "أنت" : (data.sender || "مستخدم");
+
+      const bubbleEl = document.createElement("div");
+      bubbleEl.className = "msg-bubble";
+      bubbleEl.textContent = data.text || "";
+
+      const timeEl = document.createElement("div");
+      timeEl.className = "msg-time";
+      timeEl.textContent = formatTime(data.timestamp);
+
+      row.appendChild(senderEl);
+      row.appendChild(bubbleEl);
+      row.appendChild(timeEl);
+      messagesList.appendChild(row);
+      messagesList.scrollTop = messagesList.scrollHeight;
+    }
+
+    function startRoom(user, room) {
+      currentUser = user;
+      currentRoom = (room || "vortex-main").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-") || "vortex-main";
+      localStorage.setItem("vortex_user", currentUser);
+      localStorage.setItem("vortex_room", currentRoom);
+
+      headerAvatar.textContent = currentUser.charAt(0).toUpperCase();
+      roomLabel.textContent = currentRoom;
+      messagesList.innerHTML = "";
+      loginScreen.style.display = "none";
+      chatScreen.style.display = "flex";
+
+      const roomRef = query(ref(db, `vortex_rooms/${currentRoom}/messages`), limitToLast(100));
+      onChildAdded(roomRef, (snap) => {
+        const val = snap.val();
+        if (val) renderMessage(val);
+      }, (err) => {
+        loginStatus.textContent = "تحقق من صلاحيات Realtime Database في Firebase: " + err.message;
+      });
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = usernameInput.value.trim();
+      const room = roomInput.value.trim();
+      if (!user) return;
+      loginStatus.textContent = "";
+      startRoom(user, room);
+    });
+
+    messageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = msgInput.value.trim();
       if (!text || !currentUser) return;
 
-      const now = new Date();
-      const time = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
-
-      push(messagesRef, {
-        sender: currentUser.name,
-        email: currentUser.email,
-        text: text,
-        time: time
-      });
-
-      input.value = "";
-    };
-
-    window.handleEnter = function(e) {
-      if (e.key === "Enter") sendMessage();
-    };
-
-    onChildAdded(messagesRef, (snapshot) => {
-      const data = snapshot.val();
-      const box = document.getElementById("messages-box");
-      const isMe = currentUser && data.email === currentUser.email;
-
-      const msgDiv = document.createElement("div");
-      msgDiv.className = "msg " + (isMe ? "me" : "other");
-      msgDiv.innerHTML = `
-        <span class="msg-sender">${data.sender}</span>
-        <div>${data.text}</div>
-        <span class="msg-time">${data.time || ""}</span>
-      `;
-      box.appendChild(msgDiv);
-      box.scrollTop = box.scrollHeight;
+      msgInput.value = "";
+      try {
+        await push(ref(db, `vortex_rooms/${currentRoom}/messages`), {
+          sender: currentUser,
+          senderId: clientId,
+          text,
+          timestamp: Date.now()
+        });
+      } catch (err) {
+        alert("ما قدرش يتصيفط الميساج. تأكد أن Rules ديال Realtime Database مسموحة.");
+      }
     });
+
+    themeBtn.addEventListener("click", () => {
+      themeDrawer.style.display = themeDrawer.style.display === "block" ? "none" : "block";
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const acc = btn.dataset.accent;
+        const msgC = btn.dataset.msg;
+        document.documentElement.style.setProperty("--accent", acc);
+        document.documentElement.style.setProperty("--msg-me", msgC);
+        localStorage.setItem("vortex_accent", acc);
+        localStorage.setItem("vortex_msg_color", msgC);
+      });
+    });
+
+    bgFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        messagesList.style.backgroundImage = `linear-gradient(rgba(3, 21, 16, 0.72), rgba(3, 21, 16, 0.72)), url("${dataUrl}")`;
+        try {
+          localStorage.setItem("vortex_bg", dataUrl);
+        } catch (_) {}
+      };
+      reader.readAsDataURL(file);
+    });
+
+    clearBgBtn.addEventListener("click", () => {
+      messagesList.style.backgroundImage = "none";
+      localStorage.removeItem("vortex_bg");
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("vortex_user");
+      chatScreen.style.display = "none";
+      loginScreen.style.display = "flex";
+    });
+
+    // دخول تلقائي إلا كان الاسم محفوظ
+    const autoUser = localStorage.getItem("vortex_user");
+    const autoRoom = localStorage.getItem("vortex_room");
+    if (autoUser) {
+      usernameInput.value = autoUser;
+      if (autoRoom) roomInput.value = autoRoom;
+      startRoom(autoUser, autoRoom || "vortex-main");
+    }
   </script>
 </body>
-  </html>
-  
+</html>
